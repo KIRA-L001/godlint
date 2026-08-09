@@ -156,6 +156,163 @@ impl Rules {
     }
 }
 
+<<<<<<< HEAD
+=======
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ForbiddenDependencyRule {
+    pub severity: Severity,
+    #[serde(default)]
+    pub packages: Vec<ForbiddenDependency>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ForbiddenDependency {
+    pub name: String,
+    #[serde(default, rename = "allow-in")]
+    pub allow_in: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DependencyBoundaryRule {
+    pub severity: Severity,
+    #[serde(default)]
+    pub layers: Vec<Layer>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Layer {
+    pub name: String,
+    #[serde(default)]
+    pub paths: Vec<String>,
+    #[serde(default)]
+    pub modules: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RestrictedImport {
+    pub name: String,
+    #[serde(default, rename = "allow-in")]
+    pub allow_in: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NoDynamicExecutionRule {
+    pub severity: Severity,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DirectEnvironmentReadRule {
+    pub severity: Severity,
+    #[serde(default = "default_configuration_paths", rename = "allow-in")]
+    pub allow_in: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NoProductionLogRule {
+    pub severity: Severity,
+    #[serde(default, rename = "allow-in")]
+    pub allow_in: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExplicitTimerDelayRule {
+    pub severity: Severity,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EmptyErrorHandlerRule {
+    pub severity: Severity,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LineLimitRule {
+    pub severity: Severity,
+    #[serde(rename = "max-lines")]
+    pub max_lines: NonZeroU32,
+    #[serde(default = "enabled", rename = "skip-blank-lines")]
+    pub skip_blank_lines: bool,
+    #[serde(default = "enabled", rename = "skip-comments")]
+    pub skip_comments: bool,
+}
+
+macro_rules! count_limit_rules {
+    ($($name:ident { $key:literal => $field:ident }),+ $(,)?) => {
+        $(
+            #[derive(Debug, Deserialize)]
+            #[serde(deny_unknown_fields)]
+            pub struct $name {
+                pub severity: Severity,
+                #[serde(rename = $key)]
+                pub $field: u32,
+            }
+
+            impl $name {
+                pub fn limit(&self) -> u32 {
+                    self.$field
+                }
+            }
+        )+
+    };
+}
+
+count_limit_rules! {
+    FunctionNestingRule { "max-depth" => max_depth },
+    ParameterCountRule { "max-parameters" => max_parameters },
+    DecisionComplexityRule { "max-complexity" => max_complexity },
+    ReturnCountRule { "max-returns" => max_returns },
+    FunctionStatementsRule { "max-statements" => max_statements },
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EmptyFunctionRule {
+    pub severity: Severity,
+    #[serde(default, rename = "allow-names")]
+    pub allow_names: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NoCommentsRule {
+    pub severity: Severity,
+    #[serde(default = "enabled", rename = "allow-doc-comments")]
+    pub allow_doc_comments: bool,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TodoRequiresReferenceRule {
+    pub severity: Severity,
+    #[serde(default = "default_markers")]
+    pub markers: Vec<String>,
+    #[serde(default = "default_reference_prefixes", rename = "reference-prefixes")]
+    pub reference_prefixes: Vec<String>,
+}
+
+pub(crate) fn default_reference_prefixes() -> Vec<String> {
+    vec!["#".into()]
+}
+
+pub(crate) fn default_markers() -> Vec<String> {
+    vec!["TODO".into(), "FIXME".into(), "HACK".into(), ]
+}
+
+pub(crate) fn default_configuration_paths() -> Vec<String> {
+    vec!["**/config.*".into(), "**/config/**".into()]
+}
+
+>>>>>>> 00d133f (feat: add NOTE marker to default todo_requires_reference markers)
 const fn default_fail_on() -> Severity {
     Severity::Error
 }
